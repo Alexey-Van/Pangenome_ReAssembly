@@ -1,0 +1,33 @@
+# One sample example. Replace every /data/... path with an existing local path.
+samples: config/samples.tsv
+prefix: SAMPLE
+
+reference:
+  CHM13: /data/references/chm13v2.0.fasta
+  GRCh38: /data/references/GRCh38_no_alt_analysis_set.fasta
+
+# External panel assembly FASTAs, one haplotype assembly per manifest row.
+external_assembly_list: config/external_assembly.list
+
+# MGI paired-end reads: R1 then R2. ONT can be one file or a list of runs.
+sr_fastqs:
+  SAMPLE:
+    - /data/SAMPLE/mgi_R1.fastq.gz
+    - /data/SAMPLE/mgi_R2.fastq.gz
+lr_fastqs:
+  SAMPLE:
+    - /data/SAMPLE/ont_run1.fastq.gz
+    - /data/SAMPLE/ont_run2.fastq.gz
+
+# Pre-separated input assemblies. These paths also supply c7 internal paths.
+hap1_fa:
+  SAMPLE: /data/SAMPLE.hap1.fasta
+hap2_fa:
+  SAMPLE: /data/SAMPLE.hap2.fasta
+
+# Leave false to skip MLP graph simplification; then no phased_snv VCF is needed.
+enable_graph_simplification: false
+train_sample_list: config/train_samples.list
+
+# Used only when enable_graph_simplification is true.
+# phased_snv: /data/SAMPLE.phased.snvs.vcf.gz

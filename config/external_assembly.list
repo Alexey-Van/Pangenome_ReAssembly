@@ -1,0 +1,2 @@
+# assembly_id fasta_path (one row per external haplotype assembly)
+# Example: HPRC_SAMPLE.hap1 /data/hprc/HPRC_SAMPLE.hap1.fasta

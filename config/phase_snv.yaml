@@ -1,0 +1,17 @@
+Phase_SNV: true
+
+samples: test_data/samples.list
+
+reference:
+  CHM13: test_data/reference/chm13v2.0.fasta
+
+prefix: test
+# Set false for small cohorts to retain unphased singleton variants.
+phase_filter_singletons: true
+#if no "merge_merfin_filter_vcf" key, default input will be c3_merge_snv/merfin/merge/{config['prefix']}.consensus.merfin.vcf.gz
+#merge_merfin_filter_vcf: ""
+
+# Please standardize the paths of all samples to the same format, with only the sample names differing, and use the "{sample}" wildcard as a placeholder.
+#if no "lr_bam" key, the ONT BAM is produced from lr_fastqs.
+#lr_bam: ""
+
