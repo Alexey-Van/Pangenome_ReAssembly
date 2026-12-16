@@ -4,6 +4,8 @@ import os
 
 shell.prefix = ["set -e"]
 PIGA_DIR = os.path.dirname(os.path.abspath(workflow.snakefile))
+# Make `all` the explicit default target. The first included rule is a
+# checkpoint-dependent intermediate rule and cannot be used as a CLI target.
 
 if "samples" not in config:
     raise ValueError("Config must provide samples: a two-column sample/sex table")
@@ -59,6 +61,7 @@ rule build_mgi_meryl_database:
 include: "rules/infer_diploid_path.smk"
 
 rule all:
+    default_target: True
     input:
         rules.all_infer_diploid_path.input,
         expand(
