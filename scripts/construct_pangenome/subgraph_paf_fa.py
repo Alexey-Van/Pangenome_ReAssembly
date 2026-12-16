@@ -148,7 +148,8 @@ fo_list = []
 for i in range(len(subgraph_file)):
     fo_list.append(open(os.path.join(outdir, prefix_str + '_' + str(i) + '.bed'), "w"))
 for contig, contig_subgraph_info in contig_subgraph_info_dict.items():
-    sample = ".".join(contig.split(".")[:2])
+    contig_parts = contig.split(".")
+    sample = contig_parts[0] if contig_parts[0] in {"CHM13", "GRCh38"} else ".".join(contig_parts[:2])
     contig_name = contig
     for i in range(len(contig_subgraph_info[0])):
         subgraph = contig_subgraph_info[0][i]

@@ -240,7 +240,8 @@ checkpoint minigraph_aln_partition:
     input:
         gafs = lambda wildcards: expand("c7_graph_construction/gaf/{assembly_id}.gaf", assembly_id = ["GRCh38", "CHM13"] + get_internal_assembly_id_list(wildcards) + external_assembly_id_list),
         node_edge_clip_gfa = f"c7_graph_construction/{config['prefix']}.minigraph.node_edge_clip.gfa",
-        node_len = f"c7_graph_construction/{config['prefix']}.minigraph.node_len.tsv"
+        node_len = f"c7_graph_construction/{config['prefix']}.minigraph.node_len.tsv",
+        partition_script = f"{PIGA_DIR}/scripts/construct_pangenome/subgraph_paf_fa.py"
     output:
         gaf = f"c7_graph_construction/{config['prefix']}.gaf",
         paf = f"c7_graph_construction/{config['prefix']}.paf",
@@ -258,7 +259,7 @@ checkpoint minigraph_aln_partition:
         cat {input.gafs} > {output.gaf}
         gaf2paf -l {input.node_len} {output.gaf} > {output.paf}
         vg chunk -C -x {input.node_edge_clip_gfa} --prefix {params.prefix} -O gfa
-        python3 {PIGA_DIR}/scripts/construct_pangenome/subgraph_paf_fa.py {params.prefix} {output.paf} {output.gaf} {params.subgraph_dir}
+        python3 {input.partition_script} {params.prefix} {output.paf} {output.gaf} {params.subgraph_dir}
         ls {params.prefix}_*.gfa | awk '{{split($1,a,"_");split(a[length(a)],b,".");print b[1]}}' > {output.subgraph_id_list}
         > {output.subgraph_record}
         """
