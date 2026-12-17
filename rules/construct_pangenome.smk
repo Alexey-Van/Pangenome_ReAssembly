@@ -51,7 +51,26 @@ rule rename_external_assembly:
         """
         sample=$(echo {wildcards.external_assembly_id} | awk '{{split($1,a,".");print a[1]}}')
         haplotype=$(echo {wildcards.external_assembly_id} | awk '{{split($1,a,".");print a[2]}}')
-        awk -v sample=$sample -v hap=$haplotype '{{if(substr($0,1,1)==">") print ">"sample"."hap"."substr($1,2,length($1));else print $0}}' {input.fa} > {output.rename_fa}
+        awk -v sample="$sample" -v hap="$haplotype" '
+            /^>/ {{
+                header = substr($0, 2)
+                sub(/[[:space:]].*$/, "", header)
+                n = split(header, parts, "#")
+                if (n >= 3 && parts[2] ~ /^[0-9]+$/) {{
+                    contig = parts[3]
+                    for (i = 4; i <= n; i++) contig = contig "_" parts[i]
+                }} else {{
+                    contig = header
+                }}
+                gsub(/[^A-Za-z0-9_-]/, "_", contig)
+                if (contig == "") contig = "contig"
+                seen[contig]++
+                if (seen[contig] > 1) contig = contig "_" seen[contig]
+                print ">" sample "." hap "." contig
+                next
+            }}
+            {{ print }}
+        ' {input.fa} > {output.rename_fa}
         samtools faidx {output.rename_fa}
         """
 

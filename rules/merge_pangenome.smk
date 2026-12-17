@@ -19,8 +19,15 @@ rule subgraph_feature:
     shell:
         """
         grep ^S {input.gfaffix_gfa} | wc -l | awk -v id={wildcards.id} '{{print id"\\t"$1}}' > {output.node_count}
-        chr=$(grep CHM13 {input.gfaffix_gfa} | awk '{{if(NR==1) {{split($4,a,".");print a[length(a)]}}}}')
-        echo -e $chr"\\t"{wildcards.id} > {output.chr_subgraph}
+        chr=$(awk '$1 == "W" && $2 == "CHM13" {{
+            for (i=1; i<=NF; i++) {{
+                if (match($i, /chr([1-9]|1[0-9]|2[0-2]|X|Y|M)/)) {{
+                    print substr($i, RSTART, RLENGTH)
+                    exit
+                }}
+            }}
+        }}' {input.gfaffix_gfa})
+        printf '%s\t%s\n' "$chr" {wildcards.id} > {output.chr_subgraph}
         """
 
 rule feature_merge:
