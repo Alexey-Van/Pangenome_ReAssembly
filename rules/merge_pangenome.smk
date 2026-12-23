@@ -147,7 +147,7 @@ rule haplotype_path:
         mem_mb = 300*1024
     shell:
         """
-        vg index -j {output.dist} -t {threads} {input.gbz} --no-nested-distance --path-prefix CHM13
+        vg index -j {output.dist} -t {threads} {input.gbz} --no-nested-distance
         vg gbwt -r {output.ri} -Z {input.gbz}
         vg haplotypes -t {threads} --subchain-length 50000 --linear-structure -H {output.hapl} {input.gbz} -v 1
         """
