@@ -60,7 +60,7 @@ rule node_ids:
     shell:
         """
         index=$(awk -v id={wildcards.id} '{{if($1==id) print $2}}' {input.node_sum_counts})
-        python3 {PIGA_DIR}/scripts/simplify_pangenome/gfa_ids.py {input.gfaffix_gfa} {output.ids_gfa} $index
+        python3 {PIGA_DIR}/scripts/simplify_pangenome/gfa_ids.py {input.gfaffix_gfa} {output.ids_gfa} $index {wildcards.id}
         grep -v snv {output.ids_gfa} > {output.ids_assembly_gfa} || true
         grep snv {output.ids_gfa} > {output.ids_variant_path} || true
         """
