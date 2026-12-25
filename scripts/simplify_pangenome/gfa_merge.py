@@ -69,7 +69,7 @@ for line in openfile(prefix + ".sort.W_subgraph"):
         pre_start = start
         pre_end = end
         pre_subgraph = subgraph
-    elif pre_sample == sample and contig == pre_contig and start == pre_end and abs(subgraph-pre_subgraph)<=1:
+    elif pre_sample == sample and pre_hap == hap and contig == pre_contig and start == pre_end and abs(subgraph-pre_subgraph)<=1:
         pre_path_end_node = re.split('<|>', pre_path)[1:][-1]
         pre_path_end_direct = re.split('\d+', pre_path)[:-1][-1].replace(">","+").replace("<","-")
         path_start_node = re.split('<|>', path)[1:][0]

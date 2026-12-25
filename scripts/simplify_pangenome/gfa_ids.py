@@ -20,6 +20,33 @@ def process_w_line(line_info):
     line_info[6] = path_info_new
     return "\t".join(line_info) + '\n'
 
+def process_p_line(line_info):
+    """Convert a PanSN P path to a W path while applying the node ID map.
+
+    Path names emitted by the c7 workflow have the form
+    sample#hap1#contig:start-end#0. The stored interval is 1-based inclusive;
+    GFA W coordinates are 0-based half-open.
+    """
+    global node_dict
+    match = re.fullmatch(r"([^#]+)#(?:hap)?([12])#(.+):(\d+)-(\d+)#\d+", line_info[1])
+    if match is None:
+        raise ValueError(f"Unsupported P path name (expected sample#hap1#contig:start-end#0): {line_info[1]}")
+
+    sample, haplotype, sequence_name, start, end = match.groups()
+    steps = []
+    for token in line_info[2].split(","):
+        step_match = re.fullmatch(r"(.+)([+-])", token)
+        if step_match is None:
+            raise ValueError(f"Unsupported P path step: {token}")
+        node, orientation = step_match.groups()
+        node_id = node_dict[node]
+        steps.append((">" if orientation == "+" else "<") + node_id)
+
+    walk = "".join(steps)
+    return "\t".join([
+        "W", sample, haplotype, sequence_name, str(int(start) - 1), end, walk
+    ]) + "\n"
+
 
 subgraph_index = 0
 gfa_file = sys.argv[1]
@@ -50,6 +77,10 @@ for line in openfile(gfa_file):
 
     elif line[0] == "W" and line_info[1]!="_MINIGRAPH_":
         result = process_w_line(line_info)
+        fo.write(result)
+
+    elif line[0] == "P":
+        result = process_p_line(line_info)
         fo.write(result)
 
 fo.close()
