@@ -12,6 +12,10 @@ def openfile(filename):
 
 def process_w_line(line_info):
     global node_dict
+    if line_info[2] == "hap1":
+        line_info[2] = "1"
+    elif line_info[2] == "hap2":
+        line_info[2] = "2"
     path_info = line_info[6]
     path_node = re.split('<|>', path_info)[1:]
     path_direct = re.split('\d+', path_info)[:-1]
@@ -34,7 +38,11 @@ def process_p_line(line_info, subgraph_id):
         sample, path_tail = name_parts
         haplotype = "0"
     elif len(name_parts) == 3:
-        sample, haplotype, path_tail = name_parts
+    sample, haplotype, path_tail = name_parts
+    if haplotype == "hap1":
+        haplotype = "1"
+    elif haplotype == "hap2":
+        haplotype = "2"
     else:
         raise ValueError(f"Unsupported P path name: {line_info[1]}")
 
