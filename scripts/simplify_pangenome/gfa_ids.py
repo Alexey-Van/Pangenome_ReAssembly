@@ -38,11 +38,11 @@ def process_p_line(line_info, subgraph_id):
         sample, path_tail = name_parts
         haplotype = "0"
     elif len(name_parts) == 3:
-    sample, haplotype, path_tail = name_parts
-    if haplotype == "hap1":
-        haplotype = "1"
-    elif haplotype == "hap2":
-        haplotype = "2"
+        sample, haplotype, path_tail = name_parts
+        if haplotype == "hap1":
+            haplotype = "1"
+        elif haplotype == "hap2":
+            haplotype = "2"
     else:
         raise ValueError(f"Unsupported P path name: {line_info[1]}")
 
